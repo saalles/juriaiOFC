@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JuriAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--surface:#121720;--surface2:#1a2030;--surface3:#212840;--gold:#d4a843;--gold2:#f0c96a;--gold-dim:rgba(212,168,67,0.12);--text:#e8e2d6;--text2:#9aa0b0;--text3:#5a6070;--border:rgba(212,168,67,0.1);--border2:rgba(255,255,255,0.06);--red:#e06060;--green:#50c898;--blue:#5090e0;--orange:#e09050;--r:12px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+header{position:sticky;top:0;z-index:200;background:rgba(12,15,20,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo-mark{width:34px;height:34px;border:1.5px solid var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-weight:700}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--gold);letter-spacing:.05em}
+.logo-tag{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.14em;margin-top:1px}
+.nav-center{flex:1;display:flex;justify-content:center}
+.nav-tabs{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:4px}
+.nav-tab{padding:7px 18px;border-radius:6px;font-size:.8rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;border:none;background:none;font-family:'Outfit',sans-serif}
+.nav-tab.active{background:var(--surface3);color:var(--text);border:1px solid var(--border)}
+.nav-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.api-mini{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px}
+.api-mini input{background:none;border:none;outline:none;color:var(--text2);font-family:'Courier New',monospace;font-size:.75rem;width:200px}
+.api-mini input::placeholder{color:var(--text3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .3s}
+.dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.page{display:none;position:relative;z-index:1}
+.page.active{display:block}
+.hero{padding:52px 40px 0;max-width:1200px;margin:0 auto}
+.hero-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.hero-label::before{content:'';width:20px;height:1px;background:var(--gold)}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;line-height:1.15;color:var(--text);margin-bottom:10px;max-width:680px}
+.hero-title em{font-style:italic;color:var(--gold2)}
+.hero-desc{font-size:.92rem;color:var(--text2);max-width:520px;line-height:1.7}
+.main{max-width:1200px;margin:40px auto 80px;padding:0 40px;display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+.panel-left{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.card-header{padding:16px 20px 13px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:9px}
+.card-icon{font-size:.95rem;opacity:.8}
+.card-title{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text2)}
+.card-body{padding:18px 20px}
+.dropzone{border:1.5px dashed var(--border);border-radius:10px;padding:30px 18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gold-dim);position:relative}
+.dropzone:hover,.dropzone.drag-over{border-color:var(--gold);background:rgba(212,168,67,.18)}
+.dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:1.8rem;margin-bottom:8px;opacity:.7}
+.drop-title{font-size:.88rem;color:var(--text);font-weight:500;margin-bottom:3px}
+.drop-sub{font-size:.75rem;color:var(--text3)}
+.file-loaded{display:none;align-items:center;gap:11px;background:rgba(80,200,152,.07);border:1px solid rgba(80,200,152,.2);border-radius:9px;padding:13px 15px}
+.file-loaded.show{display:flex}
+.file-loaded-icon{font-size:1.3rem}
+.file-loaded-info{flex:1;min-width:0}
+.file-loaded-name{font-size:.83rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-loaded-meta{font-size:.72rem;color:var(--text3);margin-top:2px}
+.btn-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.95rem;padding:4px;border-radius:4px;transition:color .15s;flex-shrink:0}
+.btn-remove:hover{color:var(--red)}
+.field{margin-bottom:13px}
+label.lbl{display:block;font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px}
+textarea.inp,input.inp,select.inp{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.86rem;padding:9px 12px;outline:none;transition:border-color .2s;appearance:none}
+textarea.inp{resize:vertical;min-height:76px;line-height:1.5}
+textarea.inp:focus,input.inp:focus,select.inp:focus{border-color:rgba(212,168,67,.4)}
+textarea.inp::placeholder,input.inp::placeholder{color:var(--text3);font-size:.81rem}
+select.inp{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a6070' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+.focos-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.foco-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.foco-item:hover{border-color:rgba(212,168,67,.25)}
+.foco-item.on{border-color:rgba(212,168,67,.5);background:var(--gold-dim)}
+.foco-item input{display:none}
+.foco-dot{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--text3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:8px}
+.foco-item.on .foco-dot{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.foco-label{font-size:.76rem;color:var(--text2);line-height:1.2}
+.foco-item.on .foco-label{color:var(--text)}
+.btn-analisar{width:100%;background:var(--gold);color:#0c0f14;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;border:none;border-radius:9px;padding:13px;cursor:pointer;letter-spacing:.05em;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-analisar:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px)}
+.btn-analisar:disabled{opacity:.45;cursor:not-allowed}
+.chunk-progress{display:none;margin-top:12px}
+.chunk-progress.show{display:block}
+.chunk-bar-bg{background:var(--surface2);border-radius:4px;height:5px;overflow:hidden;margin-bottom:7px}
+.chunk-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;width:0%;transition:width .5s ease}
+.chunk-label{font-size:.74rem;color:var(--text3);text-align:center;margin-bottom:6px}
+.chunk-step{font-size:.72rem;color:var(--text3);padding:2px 0;display:flex;align-items:center;gap:6px;transition:color .3s}
+.chunk-step.active{color:var(--gold)}
+.chunk-step.done{color:var(--green)}
+.chunk-step::before{content:'○';font-size:.6rem;flex-shrink:0}
+.chunk-step.active::before{content:'◉'}
+.chunk-step.done::before{content:'✓'}
+.panel-right{min-height:600px}
+.empty-state{height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;border:1px dashed var(--border2);border-radius:var(--r);padding:40px}
+.empty-icon{width:60px;height:60px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1.7rem;opacity:.4}
+.empty-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--text2)}
+.empty-sub{font-size:.83rem;color:var(--text3);max-width:270px;line-height:1.6}
+.loading-overlay{height:540px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface)}
+.loading-overlay.show{display:flex}
+.loading-ring{width:48px;height:48px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{font-size:.85rem;color:var(--text3);text-align:center;max-width:260px;line-height:1.6}
+.resultado{display:none}
+.resultado.show{display:block}
+.resultado-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:14px}
+.resultado-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.resultado-subtitle{font-size:.8rem;color:var(--text3)}
+.resultado-actions{display:flex;gap:7px;flex-shrink:0}
+.btn-action{background:var(--surface);border:1px solid var(--border2);color:var(--text2);font-family:'Outfit',sans-serif;font-size:.76rem;padding:7px 13px;border-radius:7px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.btn-action:hover{border-color:var(--gold);color:var(--gold)}
+.score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.score-card{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:15px;text-align:center;position:relative;overflow:hidden}
+.score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.c-gold::before{background:var(--gold)}.c-red::before{background:var(--red)}.c-green::before{background:var(--green)}.c-blue::before{background:var(--blue)}
+.score-num{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:700;line-height:1;margin-bottom:3px}
+.c-gold .score-num{color:var(--gold2)}.c-red .score-num{color:var(--red)}.c-green .score-num{color:var(--green)}.c-blue .score-num{color:var(--blue)}
+.score-lbl{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+.exec-summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.exec-summary::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.exec-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.exec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.exec-text{font-family:'Cormorant Garamond',serif;font-size:1.02rem;color:var(--text);line-height:1.75}
+.section{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.section-head{padding:15px 18px;display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none;transition:background .15s}
+.section-head:hover{background:rgba(255,255,255,.02)}
+.section-badge{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.b-gold{background:var(--gold-dim)}.b-red{background:rgba(224,96,96,.1)}.b-blue{background:rgba(80,144,224,.1)}.b-green{background:rgba(80,200,152,.1)}.b-orange{background:rgba(224,144,80,.1)}.b-purple{background:rgba(144,96,208,.1)}
+.section-head-text{flex:1}
+.section-name{font-size:.85rem;font-weight:600;color:var(--text)}
+.section-count{font-size:.72rem;color:var(--text3);margin-top:1px}
+.section-chevron{color:var(--text3);font-size:.65rem;transition:transform .2s}
+.section.open .section-chevron{transform:rotate(180deg)}
+.section-body{display:none;border-top:1px solid var(--border2)}
+.section.open .section-body{display:block}
+.fact-card{padding:17px 18px;border-bottom:1px solid var(--border2);display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;transition:background .15s}
+.fact-card:last-child{border-bottom:none}
+.fact-card:hover{background:rgba(255,255,255,.015)}
+.fact-title{font-size:.86rem;font-weight:600;color:var(--text);margin-bottom:5px;line-height:1.4}
+.fact-detail{font-size:.81rem;color:var(--text2);line-height:1.6;margin-bottom:9px}
+.fact-relevancia{display:flex;align-items:flex-start;gap:7px;background:var(--gold-dim);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;padding:7px 11px;margin-bottom:8px}
+.fact-relevancia-icon{font-size:.75rem;flex-shrink:0;margin-top:2px}
+.fact-relevancia-text{font-size:.78rem;color:var(--gold2);line-height:1.5;font-style:italic}
+.fact-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:.68rem;padding:2px 8px;border-radius:20px;border:1px solid;font-weight:500}
+.tag-atencao{color:var(--red);border-color:rgba(224,96,96,.3);background:rgba(224,96,96,.06)}
+.tag-favoravel{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.06)}
+.tag-neutro{color:var(--text3);border-color:var(--border2)}
+.tag-prazo{color:var(--orange);border-color:rgba(224,144,80,.3);background:rgba(224,144,80,.06)}
+.page-bubble{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 11px;min-width:56px;text-align:center;flex-shrink:0}
+.page-num{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--gold);line-height:1}
+.page-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-top:2px}
+.alert-warn{display:flex;align-items:flex-start;gap:9px;padding:11px 15px;border-radius:8px;font-size:.8rem;line-height:1.5;background:rgba(212,168,67,.07);border:1px solid rgba(212,168,67,.2);color:#c8b06a}
+.verif-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px;overflow:hidden;position:relative}
+.verif-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--green))}
+.verif-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.verif-header-left{display:flex;align-items:center;gap:10px}
+.verif-icon{width:30px;height:30px;border-radius:8px;background:rgba(80,144,224,.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.verif-title{font-size:.85rem;font-weight:600;color:var(--text)}
+.verif-subtitle{font-size:.72rem;color:var(--text3);margin-top:1px}
+.verif-status-row{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.verif-pill{padding:4px 11px;border-radius:20px;font-size:.72rem;font-weight:600;border:1px solid}
+.vpill-ok{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.07)}
+.vpill-fail{color:var(--red);border-color:rgba(224,96,96,.3);background:rgba(224,96,96,.07)}
+.vpill-pending{color:var(--text3);border-color:var(--border2);background:transparent}
+.vpill-loading{color:var(--gold);border-color:rgba(212,168,67,.3);background:rgba(212,168,67,.07);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.verif-body{border-top:1px solid var(--border2);padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.verif-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;padding:12px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;transition:border-color .2s}
+.verif-item.vi-ok{border-color:rgba(80,200,152,.2)}
+.verif-item.vi-fail{border-color:rgba(224,96,96,.25);background:rgba(224,96,96,.04)}
+.verif-item.vi-loading{border-color:rgba(212,168,67,.2)}
+.vi-ref{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.vi-desc{font-size:.77rem;color:var(--text2);line-height:1.5;margin-bottom:5px}
+.vi-source{font-size:.72rem;color:var(--text3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vi-link{color:var(--blue);text-decoration:none;font-size:.72rem}
+.vi-link:hover{text-decoration:underline}
+.vi-badge{padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:600;border:1px solid;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.badge-ok{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.07)}
+.badge-fail{color:var(--red);border-color:rgba(224,96,96,.3);background:rgba(224,96,96,.07)}
+.badge-loading{color:var(--gold);border-color:rgba(212,168,67,.3);background:rgba(212,168,67,.07);animation:pulse 1.5s ease-in-out infinite}
+.verif-warn{margin:0 20px 16px;padding:10px 14px;background:rgba(224,96,96,.06);border:1px solid rgba(224,96,96,.2);border-radius:8px;font-size:.78rem;color:#e8a0a0;line-height:1.5;display:none}
+.verif-warn.show{display:block}
+.juri-badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;padding:3px 9px;border-radius:6px;margin-bottom:7px;font-weight:500}
+.juri-ok{background:rgba(80,200,152,.08);color:var(--green);border:1px solid rgba(80,200,152,.25)}
+.juri-fail{background:rgba(224,96,96,.08);color:var(--red);border:1px solid rgba(224,96,96,.25)}
+.juri-pending{background:rgba(212,168,67,.08);color:var(--gold);border:1px solid rgba(212,168,67,.25)}
+.citacoes-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.citacao-item{padding:8px 11px;border-radius:7px;border:1px solid var(--border2);background:var(--surface2)}
+.citacao-verificada{border-color:rgba(80,200,152,.2)}
+.citacao-nao_verificada{border-color:rgba(224,96,96,.2);background:rgba(224,96,96,.04)}
+.citacao-ref{font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.citacao-status{display:flex;align-items:center;gap:8px;font-size:.75rem;flex-wrap:wrap}
+.cit-ok{color:var(--green)}.cit-fail{color:var(--red);font-weight:500}.cit-pending{color:var(--text3)}
+.cit-link{color:var(--blue);text-decoration:none;font-size:.72rem}
+.cit-link:hover{text-decoration:underline}
+.citacao-desc{font-size:.74rem;color:var(--text3);margin-top:4px;line-height:1.5}
+.mem-badge{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;padding:2px 8px;border-radius:20px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.2);color:var(--gold);font-weight:500;margin-left:8px;vertical-align:middle}
+.escritorio-page{max-width:960px;margin:48px auto 80px;padding:0 40px}
+.esc-hero{margin-bottom:36px}
+.esc-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--text);margin-bottom:6px}
+.esc-sub{font-size:.88rem;color:var(--text3);line-height:1.6;max-width:540px}
+.esc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.esc-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.esc-card-full{grid-column:1/-1}
+.esc-card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px}
+.esc-card-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.esc-card-body{padding:18px 20px}
+.esc-card-title{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text2)}
+.esc-card-desc{font-size:.72rem;color:var(--text3);margin-top:2px;line-height:1.4}
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:7px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 11px;min-height:46px;cursor:text;transition:border-color .2s}
+.tag-input-wrap:focus-within{border-color:rgba(212,168,67,.4)}
+.tag-chip{display:flex;align-items:center;gap:5px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:3px 9px 3px 10px;font-size:.78rem;color:var(--text);white-space:nowrap}
+.tag-chip-x{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.85rem;padding:0;line-height:1;transition:color .15s}
+.tag-chip-x:hover{color:var(--red)}
+.tag-input{background:none;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:.82rem;min-width:80px;flex:1}
+.tag-input::placeholder{color:var(--text3)}
+.esc-save-row{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.btn-esc-save{background:var(--gold);color:#0c0f14;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;border:none;border-radius:8px;padding:11px 24px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+.btn-esc-save:hover{background:var(--gold2)}
+.btn-esc-clear{background:none;border:1px solid var(--border2);color:var(--text3);font-family:'Outfit',sans-serif;font-size:.82rem;border-radius:8px;padding:10px 18px;cursor:pointer;transition:all .15s}
+.btn-esc-clear:hover{border-color:var(--red);color:var(--red)}
+.mem-status{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--text3);background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px}
+.mem-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.mem-dot.active{background:var(--green);box-shadow:0 0 5px var(--green)}
+.aprendizado-list{display:flex;flex-direction:column;gap:8px}
+.aprend-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px}
+.aprend-item-text{font-size:.8rem;color:var(--text2);line-height:1.4;flex:1}
+.aprend-item-cat{font-size:.68rem;color:var(--text3);margin-top:3px}
+.aprend-btns{display:flex;gap:5px;flex-shrink:0}
+.btn-aprend-add{background:rgba(80,200,152,.1);border:1px solid rgba(80,200,152,.25);color:var(--green);border-radius:6px;padding:4px 10px;font-size:.72rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.btn-aprend-add:hover{background:rgba(80,200,152,.2)}
+.btn-aprend-skip{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:6px;padding:4px 9px;font-size:.72rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.btn-aprend-skip:hover{border-color:var(--red);color:var(--red)}
+.mem-active-banner{display:none;align-items:center;gap:10px;background:rgba(212,168,67,.07);border:1px solid rgba(212,168,67,.2);border-radius:9px;padding:11px 15px;margin-bottom:14px;font-size:.82rem;color:var(--gold2)}
+.mem-active-banner.show{display:flex}
+.hist-page{max-width:900px;margin:48px auto 80px;padding:0 40px}
+.hist-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--text);margin-bottom:6px}
+.hist-sub{font-size:.85rem;color:var(--text3);margin-bottom:32px}
+.hist-empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.hist-empty-icon{font-size:2.5rem;opacity:.3;margin-bottom:12px}
+.hist-grid{display:flex;flex-direction:column;gap:12px}
+.hist-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:20px 22px;transition:all .2s}
+.hist-card:hover{border-color:rgba(212,168,67,.3)}
+.hist-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hist-card-name{font-size:.92rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.hist-card-meta{font-size:.76rem;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap}
+.hist-scores{display:flex;gap:7px;flex-shrink:0}
+.pill{padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:500;border:1px solid}
+.pill-gold{color:var(--gold2);border-color:rgba(212,168,67,.3);background:rgba(212,168,67,.07)}
+.pill-red{color:var(--red);border-color:rgba(224,96,96,.3);background:rgba(224,96,96,.06)}
+.pill-green{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.06)}
+.hist-actions{display:flex;gap:6px}
+.btn-sm{background:none;border:1px solid var(--border2);color:var(--text2);border-radius:7px;padding:6px 13px;font-size:.76rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s;display:flex;align-items:center;gap:5px}
+.btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+.btn-del{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:7px;padding:6px 11px;font-size:.74rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.btn-del:hover{border-color:var(--red);color:var(--red)}
+#toast{position:fixed;bottom:26px;right:26px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 16px;font-size:.83rem;color:var(--text);opacity:0;transform:translateY(8px);transition:all .22s;z-index:999;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:880px){.main{grid-template-columns:1fr}.panel-left{position:static}.score-row{grid-template-columns:repeat(2,1fr)}header{padding:0 16px}.hero{padding:32px 20px 0}.main{padding:24px 16px 60px}.hero-title{font-size:2rem}.api-mini input{width:140px}.nav-center{display:none}.hist-page{padding:0 20px}}
+
+/* ── WHATSAPP AGENT ── */
+.wa-page{max-width:1100px;margin:40px auto 80px;padding:0 40px;display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.wa-hero{grid-column:1/-1;margin-bottom:8px}
+.wa-hero-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--text);margin-bottom:6px}
+.wa-hero-sub{font-size:.88rem;color:var(--text3);line-height:1.6;max-width:640px}
+.wa-notice{grid-column:1/-1;display:flex;align-items:flex-start;gap:12px;background:rgba(80,144,224,.07);border:1px solid rgba(80,144,224,.25);border-radius:10px;padding:14px 18px;font-size:.82rem;color:#7ab0e8;line-height:1.6;margin-bottom:4px}
+.wa-notice-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.wa-notice strong{color:#a0c8f8}
+.wa-config{display:flex;flex-direction:column;gap:14px}
+.wa-panel{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.wa-panel-head{padding:14px 18px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:9px}
+.wa-panel-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.wa-panel-title{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text2)}
+.wa-panel-body{padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.wa-status-row{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px}
+.wa-status-dot{width:9px;height:9px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.wa-status-dot.connected{background:var(--green);box-shadow:0 0 6px var(--green)}
+.wa-status-dot.pending{background:var(--gold);box-shadow:0 0 5px var(--gold);animation:pulse 1.5s infinite}
+.wa-status-text{font-size:.82rem;color:var(--text2);flex:1}
+.wa-status-badge{font-size:.7rem;padding:3px 9px;border-radius:20px;border:1px solid;font-weight:600}
+.wsb-off{color:var(--text3);border-color:var(--border2)}
+.wsb-on{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.07)}
+.wsb-pend{color:var(--gold);border-color:rgba(212,168,67,.3);background:rgba(212,168,67,.07)}
+.wa-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.wa-toggle-label{font-size:.83rem;color:var(--text2)}
+.wa-toggle-sub{font-size:.73rem;color:var(--text3);margin-top:2px}
+.wa-toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.wa-toggle input{opacity:0;width:0;height:0;position:absolute}
+.wa-toggle-slider{position:absolute;inset:0;background:var(--surface3);border:1px solid var(--border2);border-radius:20px;cursor:pointer;transition:all .2s}
+.wa-toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--text3);border-radius:50%;transition:all .2s}
+.wa-toggle input:checked+.wa-toggle-slider{background:rgba(80,200,152,.2);border-color:rgba(80,200,152,.4)}
+.wa-toggle input:checked+.wa-toggle-slider::before{transform:translateX(18px);background:var(--green)}
+.wa-intents{display:flex;flex-direction:column;gap:7px}
+.wa-intent-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px}
+.wa-intent-left{display:flex;align-items:center;gap:9px}
+.wa-intent-emoji{font-size:.95rem}
+.wa-intent-name{font-size:.82rem;color:var(--text);font-weight:500}
+.wa-intent-desc{font-size:.72rem;color:var(--text3);margin-top:1px}
+.wa-intent-badge{font-size:.68rem;padding:2px 8px;border-radius:20px;font-weight:600;border:1px solid}
+.wib-auto{color:var(--green);border-color:rgba(80,200,152,.3);background:rgba(80,200,152,.07)}
+.wib-human{color:var(--orange);border-color:rgba(224,144,80,.3);background:rgba(224,144,80,.07)}
+/* Simulador */
+.wa-sim{display:flex;flex-direction:column;height:calc(100vh - 180px);min-height:500px;max-height:780px}
+.wa-sim-head{padding:16px 20px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px;background:var(--surface)}
+.wa-sim-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#25d366,#128c7e);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.wa-sim-name{font-size:.88rem;font-weight:600;color:var(--text)}
+.wa-sim-status{font-size:.72rem;color:var(--green)}
+.wa-sim-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.wa-sim-msgs::-webkit-scrollbar{width:4px}
+.wa-sim-msgs::-webkit-scrollbar-track{background:transparent}
+.wa-sim-msgs::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+.wa-msg{max-width:78%;display:flex;flex-direction:column;gap:3px}
+.wa-msg.client{align-self:flex-end;align-items:flex-end}
+.wa-msg.agent{align-self:flex-start;align-items:flex-start}
+.wa-msg-bubble{padding:9px 13px;border-radius:10px;font-size:.83rem;line-height:1.55;position:relative}
+.wa-msg.client .wa-msg-bubble{background:#1a4731;color:#e8f5e9;border-radius:10px 10px 2px 10px}
+.wa-msg.agent .wa-msg-bubble{background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:10px 10px 10px 2px}
+.wa-msg-time{font-size:.65rem;color:var(--text3)}
+.wa-msg-typing{display:flex;align-items:center;gap:4px;padding:10px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:10px 10px 10px 2px;align-self:flex-start}
+.wa-typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typing .9s infinite}
+.wa-typing-dot:nth-child(2){animation-delay:.15s}
+.wa-typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.wa-sim-input{padding:14px 16px;border-top:1px solid var(--border2);display:flex;gap:10px;background:var(--surface)}
+.wa-sim-input input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;padding:9px 16px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;outline:none}
+.wa-sim-input input:focus{border-color:rgba(212,168,67,.4)}
+.wa-sim-input input::placeholder{color:var(--text3)}
+.wa-sim-send{background:#25d366;border:none;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s;font-size:1rem}
+.wa-sim-send:hover{background:#20ba5a}
+.wa-sim-send:disabled{background:var(--surface3);cursor:not-allowed}
+.wa-sim-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text3);text-align:center;padding:40px;border:1px dashed var(--border2);border-radius:var(--r)}
+.wa-sim-ph-icon{font-size:2.5rem;opacity:.3}
+.wa-sim-ph-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--text2)}
+.wa-sim-ph-sub{font-size:.82rem;max-width:260px;line-height:1.6}
+.wa-webhook-box{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:13px 15px}
+.wa-webhook-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px}
+.wa-webhook-url{font-family:'Courier New',monospace;font-size:.76rem;color:var(--gold2);word-break:break-all;line-height:1.5}
+.wa-steps{display:flex;flex-direction:column;gap:8px}
+.wa-step{display:flex;align-items:flex-start;gap:10px;font-size:.8rem;color:var(--text2);line-height:1.5}
+.wa-step-num{width:20px;height:20px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(212,168,67,.3);color:var(--gold);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.wa-btn-connect{width:100%;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-family:'Outfit',sans-serif;font-size:.86rem;font-weight:600;border:none;border-radius:9px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s}
+.wa-btn-connect:hover{opacity:.88}
+.wa-btn-sim{background:var(--gold);color:#0c0f14;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;transition:background .15s}
+.wa-btn-sim:hover{background:var(--gold2)}
+.wa-escalate-banner{display:none;align-items:center;gap:10px;background:rgba(224,144,80,.08);border:1px solid rgba(224,144,80,.3);border-radius:8px;padding:10px 14px;font-size:.8rem;color:#e8b870;margin-top:8px}
+.wa-escalate-banner.show{display:flex}
+@media(max-width:880px){.wa-page{grid-template-columns:1fr;padding:0 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-mark">J</div>
+    <div><div class="logo-name">JuriAI</div><div class="logo-tag">Inteligência Jurídica</div></div>
+  </div>
+  <div class="nav-center">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="goPage('analise',this)">&#9878;&#65039; Nova Análise</button>
+      <button class="nav-tab" onclick="goPage('historico',this)">&#128194; Histórico</button>
+      <button class="nav-tab" onclick="goPage('escritorio',this)">&#127963; Escritório</button>
+      <button class="nav-tab" onclick="goPage('whatsapp',this)">&#128242; Agente WhatsApp</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="api-mini">
+      <div class="dot" id="dotStatus"></div>
+      <input type="password" id="apiKey" placeholder="Cole sua chave Anthropic (sk-ant-...)" autocomplete="off" oninput="checkApiKey()">
+    </div>
+  </div>
+</header>
+
+<div class="page active" id="page-analise">
+  <div class="hero">
+    <div class="hero-label">Inteligência Jurídica</div>
+    <h1 class="hero-title">Leia 1.600 páginas<br><em>em menos de 3 minutos.</em></h1>
+    <p class="hero-desc">Envie qualquer PDF processual. A IA lê tudo em blocos paralelos, cita a página exata de cada informação e explica por que cada ponto é relevante para o seu caso.</p>
+    <div class="mem-active-banner" id="memBanner">
+      &#129504; <span id="memBannerText">Memória do escritório ativa.</span>
+      <button onclick="goPage('escritorio',document.querySelectorAll('.nav-tab')[2])" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:.78rem;text-decoration:underline;font-family:'Outfit',sans-serif;padding:0;flex-shrink:0">Editar &rarr;</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="panel-left">
+      <div class="card">
+        <div class="card-header"><span class="card-icon">&#128196;</span><span class="card-title">Documento / Processo</span></div>
+        <div class="card-body">
+          <div class="dropzone" id="dropzone">
+            <input type="file" accept=".pdf,.txt" id="fileInput" onchange="handleFile(event)">
+            <div class="drop-icon">&#11014;&#65039;</div>
+            <div class="drop-title">Arraste o PDF aqui</div>
+            <div class="drop-sub">ou clique &middot; PDF ou TXT &middot; compatível com iPhone e Android</div>
+          </div>
+          <div class="file-loaded" id="fileLoaded">
+            <div class="file-loaded-icon">&#128203;</div>
+            <div class="file-loaded-info">
+              <div class="file-loaded-name" id="fName">&mdash;</div>
+              <div class="file-loaded-meta" id="fMeta">&mdash;</div>
+            </div>
+            <button class="btn-remove" onclick="removeFile()">&#10005;</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-icon">&#127919;</span><span class="card-title">Contexto do Caso</span></div>
+        <div class="card-body">
+          <div class="field">
+            <label class="lbl">Área do Direito</label>
+            <select class="inp" id="areaDir">
+              <option value="trabalhista">Trabalhista</option>
+              <option value="civil">Civil / Cível</option>
+              <option value="consumidor">Consumidor</option>
+              <option value="tributario">Tributário</option>
+              <option value="familia">Família e Sucessões</option>
+              <option value="criminal">Criminal / Penal</option>
+              <option value="empresarial">Empresarial / Societário</option>
+              <option value="administrativo">Administrativo</option>
+              <option value="previdenciario">Previdenciário</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Você representa</label>
+            <select class="inp" id="lado">
+              <option value="autor">Autor / Reclamante</option>
+              <option value="reu">Réu / Reclamado</option>
+              <option value="neutro">Análise neutra (parecer)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Perguntas específicas (opcional)</label>
+            <textarea class="inp" id="contexto" placeholder="Ex: Há provas de vínculo? Quais prazos estão correndo? Qual a exposição financeira?"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-icon">&#128269;</span><span class="card-title">Focos de Análise</span></div>
+        <div class="card-body">
+          <div class="focos-grid">
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Partes e pedidos</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Prazos críticos</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Provas e documentos</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Riscos e ameaças</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Pontos favoráveis</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Valores e cálculos</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Testemunhos</span></div>
+            <div class="foco-item on" onclick="toggleFoco(this)"><div class="foco-dot">&#10003;</div><span class="foco-label">Decisões anteriores</span></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-analisar" id="btnAnalisar" onclick="analisar()" disabled>
+        <span>&#128269;</span><span>Analisar Processo</span>
+      </button>
+      <div class="chunk-progress" id="chunkProgress">
+        <div class="chunk-bar-bg"><div class="chunk-bar-fill" id="chunkFill"></div></div>
+        <div class="chunk-label" id="chunkLabel">Preparando&hellip;</div>
+        <div id="chunkSteps"></div>
+      </div>
+      <div class="alert-warn">&#9878;&#65039; Revise sempre antes de usar em audiência. A IA pode cometer erros.</div>
+    </div>
+    <div class="panel-right">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">&#9878;&#65039;</div>
+        <div class="empty-title">Nenhum processo analisado</div>
+        <div class="empty-sub">Faça upload de um PDF e configure o contexto. O relatório completo aparece aqui.</div>
+      </div>
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-ring"></div>
+        <div class="loading-msg" id="loadingMsg">Iniciando análise&hellip;</div>
+      </div>
+      <div class="resultado" id="resultado"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-escritorio">
+  <div class="escritorio-page">
+    <div class="esc-hero">
+      <div class="esc-title">&#127963; Memória do Escritório</div>
+      <div class="esc-sub">Configure o DNA do seu escritório uma única vez. A IA usa essas informações em todas as análises, personalizando cada relatório para a sua realidade e estilo.</div>
+    </div>
+    <div class="mem-status" id="memStatus" style="margin-bottom:20px">
+      <div class="mem-dot" id="memDot"></div>
+      <span id="memStatusText">Nenhuma memória configurada ainda.</span>
+    </div>
+    <div class="esc-grid">
+      <div class="esc-card">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:var(--gold-dim)">&#127962;</div>
+          <div><div class="esc-card-title">Identidade</div><div class="esc-card-desc">Nome e perfil do escritório</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="field"><label class="lbl">Nome do Escritório</label><input class="inp" type="text" id="mem_nome" placeholder="Ex: Ferreira &amp; Associados Advocacia"></div>
+          <div class="field"><label class="lbl">Cidade / Estado de atuação</label><input class="inp" type="text" id="mem_cidade" placeholder="Ex: Campo Grande, MS"></div>
+          <div class="field"><label class="lbl">Nome do advogado responsável</label><input class="inp" type="text" id="mem_advogado" placeholder="Ex: Dr. João Ferreira"></div>
+        </div>
+      </div>
+      <div class="esc-card">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:rgba(80,144,224,.1)">&#9878;&#65039;</div>
+          <div><div class="esc-card-title">Especialidades</div><div class="esc-card-desc">Áreas em que o escritório atua</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="field">
+            <label class="lbl">Áreas de atuação <span style="color:var(--text3);font-size:.68rem">(Enter para adicionar)</span></label>
+            <div class="tag-input-wrap" id="wrap_areas" onclick="focusTagInput('inp_areas')">
+              <input class="tag-input" id="inp_areas" placeholder="Ex: Trabalhista, Civil..." onkeydown="tagKeydown(event,'areas')">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Tribunais que atua</label>
+            <div class="tag-input-wrap" id="wrap_tribunais" onclick="focusTagInput('inp_tribunais')">
+              <input class="tag-input" id="inp_tribunais" placeholder="Ex: TRT 24ª Região, TJMS..." onkeydown="tagKeydown(event,'tribunais')">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="esc-card esc-card-full">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:rgba(80,200,152,.1)">&#128161;</div>
+          <div><div class="esc-card-title">Teses e Argumentos do Escritório</div><div class="esc-card-desc">Argumentos que o escritório usa e que funcionam bem nos tribunais onde atua</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="field">
+            <label class="lbl">Teses favoritas <span style="color:var(--text3);font-size:.68rem">(Enter para adicionar)</span></label>
+            <div class="tag-input-wrap" id="wrap_teses" onclick="focusTagInput('inp_teses')">
+              <input class="tag-input" id="inp_teses" placeholder="Ex: Responsabilidade objetiva do empregador..." onkeydown="tagKeydown(event,'teses')">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Argumentos que NÃO funcionam nestes tribunais</label>
+            <div class="tag-input-wrap" id="wrap_evitar" onclick="focusTagInput('inp_evitar')">
+              <input class="tag-input" id="inp_evitar" placeholder="Ex: Dano moral por mero dissabor raramente aceito no TJMS..." onkeydown="tagKeydown(event,'evitar')">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="esc-card">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:rgba(224,144,80,.1)">&#9997;&#65039;</div>
+          <div><div class="esc-card-title">Estilo de Escrita</div><div class="esc-card-desc">Como o escritório escreve suas peças</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="field">
+            <label class="lbl">Tom preferido</label>
+            <select class="inp" id="mem_tom">
+              <option value="tecnico_formal">Técnico e formal (citações de lei e doutrina)</option>
+              <option value="direto_objetivo">Direto e objetivo (sem prolixidade)</option>
+              <option value="detalhado_robusto">Detalhado com jurisprudência extensa</option>
+              <option value="didatico">Didático (linguagem acessível)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Instruções adicionais de estilo</label>
+            <textarea class="inp" id="mem_estilo" placeholder="Ex: Sempre iniciar com exposição dos fatos antes do direito." style="min-height:90px"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="esc-card">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:rgba(144,96,208,.1)">&#127919;</div>
+          <div><div class="esc-card-title">Contexto Estratégico</div><div class="esc-card-desc">Informações que moldam toda análise</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="field">
+            <label class="lbl">Perfil dos clientes atendidos</label>
+            <textarea class="inp" id="mem_clientes" placeholder="Ex: Principalmente empregados de médias empresas do agronegócio." style="min-height:70px"></textarea>
+          </div>
+          <div class="field">
+            <label class="lbl">Outros contextos importantes</label>
+            <textarea class="inp" id="mem_outros" placeholder="Ex: Atuamos em comarcas do interior do MS onde os juízes tendem a ser mais conservadores." style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="esc-card esc-card-full" id="aprendizadoCard" style="display:none">
+        <div class="esc-card-header">
+          <div class="esc-card-icon" style="background:rgba(212,168,67,.12)">&#129504;</div>
+          <div><div class="esc-card-title">Aprendizado Automático <span class="mem-badge">IA</span></div><div class="esc-card-desc">A IA identificou estes padrões nas suas análises. Adicione à memória para melhorar análises futuras.</div></div>
+        </div>
+        <div class="esc-card-body">
+          <div class="aprendizado-list" id="aprendizadoList"></div>
+        </div>
+      </div>
+    </div>
+    <div class="esc-save-row">
+      <button class="btn-esc-clear" onclick="limparMemoria()">&#128465; Limpar tudo</button>
+      <button class="btn-esc-save" onclick="salvarMemoria()">&#128190; Salvar Memória</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-historico">
+  <div class="hist-page">
+    <div class="hist-title">Histórico de Análises</div>
+    <div class="hist-sub">Relatórios salvos neste navegador. Clique para reabrir qualquer análise anterior.</div>
+    <div id="histContent"></div>
+  </div>
+</div>
+
+
+<!-- WHATSAPP AGENT PAGE -->
+<div class="page" id="page-whatsapp">
+  <div class="wa-page">
+    <div class="wa-hero">
+      <div class="wa-hero-title">&#128242; Agente de Atendimento WhatsApp</div>
+      <div class="wa-hero-sub">Configure o agente que responde automaticamente aos seus clientes no WhatsApp. Ele consulta o sistema, verifica processos e responde em linguagem simples &#8212; você só entra quando for necessária uma decisão.</div>
+    </div>
+    <div class="wa-notice">
+      <div class="wa-notice-icon">&#128273;</div>
+      <div><strong>Conexão real requer backend.</strong> A API oficial do WhatsApp Business precisa de um servidor para receber webhooks da Meta. Configure tudo aqui e, quando estiver pronto para conectar, siga o passo a passo abaixo para subir o servidor. O simulador ao lado já funciona agora com sua chave Anthropic.</div>
+    </div>
+
+    <!-- COLUNA ESQUERDA: config -->
+    <div class="wa-config">
+
+      <!-- Status da conexão -->
+      <div class="wa-panel">
+        <div class="wa-panel-head">
+          <div class="wa-panel-icon" style="background:rgba(37,211,102,.1)">&#128242;</div>
+          <div class="wa-panel-title">Conexão WhatsApp Business</div>
+        </div>
+        <div class="wa-panel-body">
+          <div class="wa-status-row">
+            <div class="wa-status-dot" id="waDot"></div>
+            <div style="flex:1">
+              <div class="wa-status-text" id="waStatusText">Não conectado</div>
+              <div style="font-size:.72rem;color:var(--text3)" id="waStatusSub">Configure as credenciais abaixo para ativar</div>
+            </div>
+            <span class="wa-status-badge wsb-off" id="waStatusBadge">Offline</span>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Phone Number ID <span style="color:var(--text3);font-size:.68rem">(Meta Business Manager)</span></label>
+            <input class="inp" type="text" id="wa_phone_id" placeholder="Ex: 123456789012345" oninput="waConfigChange()">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Token de Acesso Permanente</label>
+            <input class="inp" type="password" id="wa_token" placeholder="EAAxxxxxxxxxx..." oninput="waConfigChange()">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Verify Token (você escolhe)</label>
+            <input class="inp" type="text" id="wa_verify" placeholder="Ex: juriai_webhook_2024" oninput="waConfigChange()">
+          </div>
+          <button class="wa-btn-connect" onclick="salvarWaConfig()">&#128279; Salvar Configuração</button>
+        </div>
+      </div>
+
+      <!-- Comportamento do agente -->
+      <div class="wa-panel">
+        <div class="wa-panel-head">
+          <div class="wa-panel-icon" style="background:rgba(212,168,67,.12)">&#129504;</div>
+          <div class="wa-panel-title">Comportamento do Agente</div>
+        </div>
+        <div class="wa-panel-body">
+          <div class="wa-toggle-row">
+            <div><div class="wa-toggle-label">Resposta automática ativa</div><div class="wa-toggle-sub">Agente responde sem intervenção do advogado</div></div>
+            <label class="wa-toggle"><input type="checkbox" id="wa_auto" checked><div class="wa-toggle-slider"></div></label>
+          </div>
+          <div class="wa-toggle-row" style="border-top:1px solid var(--border2);padding-top:10px">
+            <div><div class="wa-toggle-label">Notificar advogado por e-mail</div><div class="wa-toggle-sub">Quando o agente escalar uma conversa</div></div>
+            <label class="wa-toggle"><input type="checkbox" id="wa_notify"><div class="wa-toggle-slider"></div></label>
+          </div>
+          <div class="field" style="margin-bottom:0;border-top:1px solid var(--border2);padding-top:12px">
+            <label class="lbl">Instrução de persona do agente</label>
+            <textarea class="inp" id="wa_persona" style="min-height:72px" placeholder="Ex: Você é a assistente virtual do escritório Ferreira &amp; Associados. Seja cordial, use linguagem simples e nunca dê pareceres jurídicos definitivos. Sempre diga que o advogado confirmará."></textarea>
+          </div>
+          <button class="wa-btn-sim" onclick="abrirSimulador()" style="align-self:flex-start">&#9654;&#65039; Testar no simulador</button>
+        </div>
+      </div>
+
+      <!-- Intenções configuradas -->
+      <div class="wa-panel">
+        <div class="wa-panel-head">
+          <div class="wa-panel-icon" style="background:rgba(80,144,224,.1)">&#128195;</div>
+          <div class="wa-panel-title">Intenções Reconhecidas</div>
+        </div>
+        <div class="wa-panel-body">
+          <div class="wa-intents">
+            <div class="wa-intent-item">
+              <div class="wa-intent-left">
+                <div class="wa-intent-emoji">&#128269;</div>
+                <div><div class="wa-intent-name">Status do processo</div><div class="wa-intent-desc">"como está meu caso?", "tem novidade?"</div></div>
+              </div>
+              <span class="wa-intent-badge wib-auto">Auto</span>
+            </div>
+            <div class="wa-intent-item">
+              <div class="wa-intent-left">
+                <div class="wa-intent-emoji">&#128197;</div>
+                <div><div class="wa-intent-name">Próxima audiência</div><div class="wa-intent-desc">"quando é minha audiência?", "tem data?"</div></div>
+              </div>
+              <span class="wa-intent-badge wib-auto">Auto</span>
+            </div>
+            <div class="wa-intent-item">
+              <div class="wa-intent-left">
+                <div class="wa-intent-emoji">&#128181;</div>
+                <div><div class="wa-intent-name">Valor da causa / cálculo</div><div class="wa-intent-desc">"quanto posso receber?", "qual o valor?"</div></div>
+              </div>
+              <span class="wa-intent-badge wib-auto">Auto</span>
+            </div>
+            <div class="wa-intent-item">
+              <div class="wa-intent-left">
+                <div class="wa-intent-emoji">&#128712;</div>
+                <div><div class="wa-intent-name">Dúvida jurídica complexa</div><div class="wa-intent-desc">"devo aceitar o acordo?", "vale recurso?"</div></div>
+              </div>
+              <span class="wa-intent-badge wib-human">&#128100; Advogado</span>
+            </div>
+            <div class="wa-intent-item">
+              <div class="wa-intent-left">
+                <div class="wa-intent-emoji">&#128196;</div>
+                <div><div class="wa-intent-name">Envio de documentos</div><div class="wa-intent-desc">Cliente envia foto de documento</div></div>
+              </div>
+              <span class="wa-intent-badge wib-human">&#128100; Advogado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Como conectar -->
+      <div class="wa-panel">
+        <div class="wa-panel-head">
+          <div class="wa-panel-icon" style="background:rgba(80,200,152,.1)">&#128736;</div>
+          <div class="wa-panel-title">Como Conectar (quando pronto)</div>
+        </div>
+        <div class="wa-panel-body">
+          <div class="wa-webhook-box">
+            <div class="wa-webhook-label">URL do Webhook (seu servidor)</div>
+            <div class="wa-webhook-url">https://SEU-SERVIDOR.com/webhook/whatsapp</div>
+          </div>
+          <div class="wa-steps">
+            <div class="wa-step"><div class="wa-step-num">1</div><div>Acesse o <strong style="color:var(--text)">Meta Business Manager</strong> → WhatsApp → Configuração → Webhooks e cole a URL acima</div></div>
+            <div class="wa-step"><div class="wa-step-num">2</div><div>Use o <strong style="color:var(--text)">Verify Token</strong> que você configurou acima para validar o webhook</div></div>
+            <div class="wa-step"><div class="wa-step-num">3</div><div>Suba o servidor Node.js em Render, Railway ou VPS — o código está disponível em <span style="color:var(--gold)">github.com/seu-repo/juriai-server</span></div></div>
+            <div class="wa-step"><div class="wa-step-num">4</div><div>O agente passa a responder automaticamente. Mensagens que precisam de decisão chegam no painel de escalações abaixo</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: simulador -->
+    <div id="waSimArea">
+      <div class="wa-sim-placeholder" id="waSimPlaceholder">
+        <div class="wa-sim-ph-icon">&#128242;</div>
+        <div class="wa-sim-ph-title">Simulador de Conversa</div>
+        <div class="wa-sim-ph-sub">Configure a persona do agente e clique em "Testar no simulador" para simular como o agente responderia seus clientes.</div>
+        <button class="wa-btn-sim" onclick="abrirSimulador()">&#9654;&#65039; Abrir simulador</button>
+      </div>
+      <div id="waSimBox" style="display:none" class="wa-panel wa-sim">
+        <div class="wa-sim-head">
+          <div class="wa-sim-avatar">&#129302;</div>
+          <div>
+            <div class="wa-sim-name">Assistente JuriAI</div>
+            <div class="wa-sim-status" id="waSimStatus">&#9679; online</div>
+          </div>
+          <button onclick="resetarSim()" style="margin-left:auto;background:none;border:1px solid var(--border2);color:var(--text3);border-radius:7px;padding:5px 11px;font-size:.74rem;cursor:pointer;font-family:'Outfit',sans-serif">&#8635; Reiniciar</button>
+        </div>
+        <div class="wa-sim-msgs" id="waSimMsgs"></div>
+        <div class="wa-escalate-banner" id="waEscalateBanner">
+          &#9888;&#65039; <strong>Escalado para advogado.</strong>&nbsp;Esta conversa requer atenção humana.
+        </div>
+        <div class="wa-sim-input">
+          <input type="text" id="waSimInput" placeholder="Digite como se fosse o cliente..." onkeydown="if(event.key==='Enter') enviarMsgSim()">
+          <button class="wa-sim-send" id="waSimSendBtn" onclick="enviarMsgSim()">&#10148;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var HIST_KEY='juriai_v2_history';
+var MAX_CHUNK_CHARS=85000;
+var filePages=[],totalPages=0,currentFileName='',currentFileSize='';
+
+function goPage(name,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='historico') renderHistorico();
+  if(name==='escritorio'){initMemoriaPage();updateMemStatus();renderAprendizados();}
+}
+
+function checkApiKey(){
+  var k=document.getElementById('apiKey').value.trim();
+  document.getElementById('dotStatus').classList.toggle('ok',k.startsWith('sk-ant-')&&k.length>20);
+  updateBtn();
+}
+function updateBtn(){
+  var k=document.getElementById('apiKey').value.trim();
+  document.getElementById('btnAnalisar').disabled=!(k.startsWith('sk-ant-')&&k.length>20&&filePages.length>0);
+}
+
+function toggleFoco(el){
+  el.classList.toggle('on');
+  var dot=el.querySelector('.foco-dot');
+  dot.textContent=el.classList.contains('on')?'\u2713':'';
+}
+
+var dz=document.getElementById('dropzone');
+try{
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag-over');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('drag-over');});
+  dz.addEventListener('drop',function(e){
+    e.preventDefault();dz.classList.remove('drag-over');
+    if(e.dataTransfer&&e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+  });
+}catch(e){console.warn('drag/drop not supported',e);}
+
+function handleFile(e){if(e.target.files[0]) processFile(e.target.files[0]);}
+
+function readFileAsArrayBuffer(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(e){resolve(e.target.result);};
+    r.onerror=function(){reject(new Error('Falha ao ler o arquivo'));};
+    r.readAsArrayBuffer(file);
+  });
+}
+function readFileAsText(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(e){resolve(e.target.result);};
+    r.onerror=function(){reject(new Error('Falha ao ler o arquivo'));};
+    r.readAsText(file,'UTF-8');
+  });
+}
+
+async function extractTextFromPDF(file){
+  var buf=await readFileAsArrayBuffer(file);
+  var bytes=new Uint8Array(buf);
+  var rawText='';
+  for(var i=0;i<bytes.length;i++){
+    var b=bytes[i];
+    if((b>=32&&b<=126)||b===10||b===13||b===9) rawText+=String.fromCharCode(b);
+    else if(b>127) rawText+=' ';
+  }
+  rawText=rawText.replace(/[^\x20-\x7E]/g,' ').trim();
+  var textStart=rawText.indexOf('BT');
+  return (textStart>0&&textStart<500)?rawText.substring(textStart):rawText;
+}
+
+async function processFile(file){
+  currentFileName=file.name;
+  currentFileSize=(file.size/1024/1024).toFixed(1)+' MB';
+  filePages=[];
+  showCP(true);setCP(5,'Lendo o arquivo\u2026');
+  try{
+    var isPdf=file.name.toLowerCase().endsWith('.pdf')||file.type==='application/pdf';
+    var fullText='';
+    if(isPdf){
+      setCP(15,'Processando PDF\u2026');
+      fullText=await extractTextFromPDF(file);
+      if(fullText.replace(/\s/g,'').length<200){
+        setCP(40,'PDF escaneado \u2014 enviando para IA\u2026');
+        var buf=await readFileAsArrayBuffer(file);
+        fullText=await extrairTextoPDFViaIA(arrayBufferToBase64(buf),file.name);
+      }
+    } else {
+      fullText=await readFileAsText(file);
+    }
+    setCP(70,'Organizando p\u00e1ginas\u2026');
+    var CHARS_PER_PAGE=2800,chunks=[],pos=0;
+    while(pos<fullText.length){chunks.push(fullText.substring(pos,pos+CHARS_PER_PAGE));pos+=CHARS_PER_PAGE;}
+    totalPages=Math.max(chunks.length,1);
+    filePages=chunks.map(function(t,i){return{page:i+1,text:t.trim()};}).filter(function(p){return p.text.length>10;});
+    setCP(90,'Pronto!');
+    setTimeout(function(){showCP(false);},1200);
+    document.getElementById('dropzone').style.display='none';
+    document.getElementById('fileLoaded').classList.add('show');
+    document.getElementById('fName').textContent=currentFileName;
+    document.getElementById('fMeta').textContent='~'+totalPages+' p\u00e1ginas estimadas \u00b7 '+currentFileSize;
+    updateBtn();
+  }catch(err){
+    setCP(0,'\u26a0\ufe0f '+err.message);
+    console.error('processFile:',err);
+  }
+}
+
+function arrayBufferToBase64(buffer){
+  var bytes=new Uint8Array(buffer),binary='',sz=8192;
+  for(var i=0;i<bytes.length;i+=sz) binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+sz));
+  return btoa(binary);
+}
+
+async function extrairTextoPDFViaIA(base64,fileName){
+  var apiKey=document.getElementById('apiKey').value.trim();
+  if(!apiKey.startsWith('sk-ant-')) return '[PDF escaneado \u2014 texto n\u00e3o p\u00f4de ser extra\u00eddo]';
+  try{
+    var r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content:[
+        {type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},
+        {type:'text',text:'Extraia todo o texto deste PDF jur\u00eddico na \u00edntegra, marcando cada p\u00e1gina com [P\u00c1GINA N]. Responda apenas com o texto extra\u00eddo.'}
+      ]}]})
+    });
+    var d=await r.json();
+    /* FIX 1: acesso correto ao content */
+    return (d.content||[]).map(function(b){return b.text||'';}).join('')||'';
+  }catch(e){return '[Erro ao processar PDF via IA]';}
+}
+
+function removeFile(){
+  filePages=[];totalPages=0;
+  document.getElementById('dropzone').style.display='block';
+  document.getElementById('fileLoaded').classList.remove('show');
+  document.getElementById('fileInput').value='';
+  showCP(false);updateBtn();
+}
+function showCP(v){document.getElementById('chunkProgress').classList.toggle('show',v);}
+function setCP(pct,lbl){document.getElementById('chunkFill').style.width=pct+'%';document.getElementById('chunkLabel').textContent=lbl;}
+
+function buildChunks(){
+  var chunks=[],cur='',sp=1,ep=1;
+  filePages.forEach(function(pg){
+    var line='[P\u00c1GINA '+pg.page+']\n'+pg.text+'\n';
+    if(cur.length+line.length>MAX_CHUNK_CHARS&&cur.length>0){chunks.push({text:cur,startPage:sp,endPage:ep});cur=line;sp=pg.page;ep=pg.page;}
+    else{cur+=line;ep=pg.page;}
+  });
+  if(cur) chunks.push({text:cur,startPage:sp,endPage:ep});
+  return chunks;
+}
+
+async function analisar(){
+  var apiKey=document.getElementById('apiKey').value.trim();
+  var area=document.getElementById('areaDir');
+  var areaText=area.options[area.selectedIndex].text;
+  var ladoSel=document.getElementById('lado');
+  var ladoMap={autor:'advogado do Autor/Reclamante',reu:'advogado do R\u00e9u/Reclamado',neutro:'consultor neutro'};
+  var ladoText=ladoMap[ladoSel.value];
+  var ctx=document.getElementById('contexto').value.trim();
+  var focos=[].slice.call(document.querySelectorAll('.foco-item.on .foco-label')).map(function(e){return e.textContent;});
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('loadingOverlay').classList.add('show');
+  document.getElementById('resultado').classList.remove('show');
+  document.getElementById('btnAnalisar').disabled=true;
+  showCP(true);
+  var chunks=buildChunks();
+  var stepsEl=document.getElementById('chunkSteps');
+  stepsEl.innerHTML='';
+  chunks.forEach(function(c,i){
+    var d=document.createElement('div');
+    d.className='chunk-step';d.id='cs'+i;
+    d.textContent='Bloco '+(i+1)+'/'+chunks.length+' \u00b7 p\u00e1gs. '+c.startPage+'\u2013'+c.endPage;
+    stepsEl.appendChild(d);
+  });
+  try{
+    var results=[];
+    for(var i=0;i<chunks.length;i++){
+      document.getElementById('cs'+i).classList.add('active');
+      setCP(Math.round((i/chunks.length)*70),'Analisando bloco '+(i+1)+' de '+chunks.length+'\u2026');
+      document.getElementById('loadingMsg').textContent='Bloco '+(i+1)+'/'+chunks.length+' \u00b7 p\u00e1gs. '+chunks[i].startPage+'\u2013'+chunks[i].endPage;
+      var r=await callClaude(apiKey,chunkPrompt(chunks[i],areaText,ladoText,focos,ctx,i+1,chunks.length),3000);
+      if(r.error) throw new Error(r.error);
+      results.push(r.data);
+      document.getElementById('cs'+i).classList.remove('active');
+      document.getElementById('cs'+i).classList.add('done');
+    }
+    setCP(82,'Consolidando relat\u00f3rio final\u2026');
+    document.getElementById('loadingMsg').textContent='Consolidando todos os blocos\u2026';
+    var allFatos=[];
+    results.forEach(function(r){if(r&&r.fatos) allFatos=allFatos.concat(r.fatos);});
+    var finalData=await consolidar(apiKey,allFatos,areaText,ladoText,ctx,chunks.length,totalPages);
+    setCP(100,'Conclu\u00eddo!');
+    setTimeout(function(){
+      showCP(false);
+      document.getElementById('loadingOverlay').classList.remove('show');
+      renderResultado(finalData);
+      salvarHistorico(finalData);
+      document.getElementById('btnAnalisar').disabled=false;
+      stepsEl.innerHTML='';
+    },500);
+  }catch(err){
+    document.getElementById('loadingOverlay').classList.remove('show');
+    document.getElementById('emptyState').style.display='flex';
+    document.getElementById('emptyState').innerHTML='<div class="empty-icon">\u274c</div><div class="empty-title">Erro na an\u00e1lise</div><div class="empty-sub">'+err.message+'</div>';
+    showCP(false);stepsEl.innerHTML='';
+    document.getElementById('btnAnalisar').disabled=false;
+  }
+}
+
+function chunkPrompt(chunk,area,lado,focos,ctx,idx,total){
+  var mem=loadMemoria(),memCtx=buildMemoriaContext(mem);
+  return 'Voc\u00ea \u00e9 um analista jur\u00eddico s\u00eanior em '+area+'. Analise o BLOCO '+idx+' de '+total+' de um processo judicial.\nVoc\u00ea \u00e9 o '+lado+'. Focos: '+focos.join(', ')+'.'+(ctx?'\nPerguntas: '+ctx:'')+(memCtx?'\n\nCONTEXTO DO ESCRIT\u00d3RIO:\n'+memCtx:'')+'\n\nTEXTO (p\u00e1gs. '+chunk.startPage+'\u2013'+chunk.endPage+'):\n'+chunk.text+'\n\nExtraia TODOS os fatos relevantes com a p\u00e1gina exata. N\u00e3o invente nada.\n\nResponda SOMENTE em JSON sem markdown:\n{"fatos":[{"titulo":"","detalhe":"descri\u00e7\u00e3o espec\u00edfica com valores/datas/nomes exatos","relevancia":"por que importa juridicamente","pagina":0,"categoria":"partes|prazos|provas|riscos|favoraveis|valores|decisoes","tags":["atencao","favoravel","prazo","neutro"]}]}';
+}
+
+async function consolidar(apiKey,allFatos,area,lado,ctx,numChunks,numPags){
+  var resumo=allFatos.slice(0,300).map(function(f){return '[P\u00e1g.'+f.pagina+'|'+(f.categoria||'geral')+'] '+f.titulo+': '+f.detalhe;}).join('\n');
+  var prompt='Voc\u00ea \u00e9 analista jur\u00eddico s\u00eanior. Recebi '+numChunks+' blocos de an\u00e1lise de um processo de '+numPags+' p\u00e1ginas em '+area+'.\n\nFatos extra\u00eddos (pode haver duplicatas \u2014 elimine-as):\n'+resumo+(ctx?'\n\nPerguntas do advogado: '+ctx:'')+'\n\nEliminar duplicatas, organizar por categoria, escrever resumo executivo.\n\nResponda SOMENTE em JSON sem markdown:\n{"resumo_executivo":"par\u00e1grafo de 5-7 linhas","metricas":{"total_fatos":0,"riscos_altos":0,"pontos_favoraveis":0,"prazos_identificados":0},"secoes":[{"id":"partes","nome":"Partes e Pedidos","emoji":"\ud83d\udc65","cor":"gold","fatos":[]},{"id":"prazos","nome":"Prazos Cr\u00edticos","emoji":"\u23f0","cor":"red","fatos":[]},{"id":"provas","nome":"Provas e Documentos","emoji":"\ud83d\udcce","cor":"blue","fatos":[]},{"id":"riscos","nome":"Riscos e Pontos de Aten\u00e7\u00e3o","emoji":"\u26a0\ufe0f","cor":"red","fatos":[]},{"id":"favoraveis","nome":"Pontos Favor\u00e1veis","emoji":"\u2705","cor":"green","fatos":[]},{"id":"valores","nome":"Valores e C\u00e1lculos","emoji":"\ud83d\udcb0","cor":"orange","fatos":[]},{"id":"decisoes","nome":"Decis\u00f5es e Hist\u00f3rico","emoji":"\ud83d\udccb","cor":"purple","fatos":[]}]}\n\nPara cada fato: {"titulo":"","detalhe":"","relevancia":"","pagina":0,"tags":[]}';
+  var r=await callClaude(apiKey,prompt,4000);
+  if(r.error) throw new Error(r.error);
+  return r.data;
+}
+
+/* FIX 2: callClaude — sintaxe corrigida, sem acesso dinâmico inválido */
+async function callClaude(apiKey,prompt,maxTokens){
+  try{
+    var r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens,messages:[{role:'user',content:prompt}]})
+    });
+    if(!r.ok){var e=await r.json();return{error:(e.error?e.error.message:'')||'Erro '+r.status};}
+    var d=await r.json();
+    var txt=(d.content||[]).map(function(b){return b.text||'';}).join('')||'';
+    txt=txt.replace(/```json\s*/gi,'').replace(/```\s*/gi,'').trim();
+    try{return{data:JSON.parse(txt)};}
+    catch(ex){var m=txt.match(/\{[\s\S]*\}/);if(m)return{data:JSON.parse(m[0])};return{error:'JSON invalido'};}
+  }catch(e){return{error:e.message};}
+}
+
+function renderResultado(data){
+  var secoes=data.secoes||[];
+  var tf=0;secoes.forEach(function(s){tf+=(s.fatos||[]).length;});
+  var html='<div class="resultado-header"><div><div class="resultado-title">Relat\u00f3rio de An\u00e1lise</div><div class="resultado-subtitle">'+currentFileName+' \u00b7 '+totalPages+' p\u00e1ginas \u00b7 '+tf+' fatos identificados</div></div>'
+    +'<div class="resultado-actions"><button class="btn-action" onclick="copiarRel()">\ud83d\udccb Copiar</button><button class="btn-action" onclick="baixarRel()">\u2b07\ufe0f Exportar</button></div></div>'
+    +'<div class="score-row">'
+    +'<div class="score-card c-gold"><div class="score-num">'+tf+'</div><div class="score-lbl">Fatos Mapeados</div></div>'
+    +'<div class="score-card c-red"><div class="score-num">'+cTag(secoes,'atencao')+'</div><div class="score-lbl">Riscos Altos</div></div>'
+    +'<div class="score-card c-green"><div class="score-num">'+cTag(secoes,'favoravel')+'</div><div class="score-lbl">Pts Favor\u00e1veis</div></div>'
+    +'<div class="score-card c-blue"><div class="score-num">'+cTag(secoes,'prazo')+'</div><div class="score-lbl">Prazos</div></div>'
+    +'</div>'
+    +'<div class="exec-summary"><div class="exec-label">Resumo Executivo</div><div class="exec-text">'+(data.resumo_executivo||'Sem resumo.')+'</div></div>'
+    +secoes.map(function(s,i){return renderSecao(s,i===0);}).join('');
+  var el=document.getElementById('resultado');
+  el.innerHTML=html;el.classList.add('show');
+  el.dataset.rawData=JSON.stringify(data);
+  setTimeout(function(){verificarJurisprudencias(data);},800);
+}
+
+function cTag(secoes,tag){var c=0;secoes.forEach(function(s){(s.fatos||[]).forEach(function(f){if((f.tags||[]).indexOf(tag)>-1)c++;});});return c;}
+
+function renderSecao(sec,open){
+  var fatos=sec.fatos||[];if(!fatos.length) return '';
+  var bm={gold:'b-gold',red:'b-red',blue:'b-blue',green:'b-green',orange:'b-orange',purple:'b-purple'};
+  return '<div class="section '+(open?'open':'')+'" onclick="tSec(this)">'
+    +'<div class="section-head"><div class="section-badge '+(bm[sec.cor]||'b-gold')+'">'+sec.emoji+'</div>'
+    +'<div class="section-head-text"><div class="section-name">'+sec.nome+'</div><div class="section-count">'+fatos.length+' item'+(fatos.length!==1?'s':'')+'</div></div>'
+    +'<div class="section-chevron">\u25bc</div></div>'
+    +'<div class="section-body">'+fatos.map(renderFato).join('')+'</div></div>';
+}
+
+function renderFato(f){
+  var tmap={atencao:['atencao','\u26a0\ufe0f Aten\u00e7\u00e3o'],favoravel:['favoravel','\u2705 Favor\u00e1vel'],prazo:['prazo','\u23f0 Prazo'],neutro:['neutro','Neutro']};
+  var tags=(f.tags||[]).map(function(t){var a=tmap[t]||['neutro',t];return '<span class="tag tag-'+a[0]+'">'+a[1]+'</span>';}).join('');
+  var juriBadge='';
+  if(f.citacoes_juridicas&&f.citacoes_juridicas.length>0){
+    var verified=f.citacoes_juridicas.filter(function(c){return c.status==='verificada';}).length;
+    var anyFail=f.citacoes_juridicas.some(function(c){return c.status==='nao_verificada';});
+    var allOk=verified===f.citacoes_juridicas.length;
+    juriBadge='<div class="juri-badge '+(anyFail?'juri-fail':allOk?'juri-ok':'juri-pending')+'">'+(anyFail?'\u26a0\ufe0f Cita\u00e7\u00e3o n\u00e3o verificada':allOk?'\u2705 Cita\u00e7\u00f5es verificadas':'\ud83d\udd0d Verificando...')+'</div>';
+  }
+  var citacoesHtml=(f.citacoes_juridicas||[]).map(function(c){
+    return '<div class="citacao-item citacao-'+(c.status||'pendente')+'">'
+      +'<div class="citacao-ref">'+c.referencia+'</div>'
+      +'<div class="citacao-status">'+(c.status==='verificada'?'<span class="cit-ok">\u2705 Verificada</span>'+(c.url?'<a href="'+c.url+'" target="_blank" class="cit-link">Ver fonte \u2197</a>':''):c.status==='nao_verificada'?'<span class="cit-fail">\u26a0\ufe0f N\u00e3o encontrada \u2014 revise antes de usar</span>':'<span class="cit-pending">\ud83d\udd0d Aguardando verifica\u00e7\u00e3o</span>')+'</div>'
+      +(c.descricao?'<div class="citacao-desc">'+c.descricao+'</div>':'')+'</div>';
+  }).join('');
+  return '<div class="fact-card">'
+    +'<div style="width:100%">'
+    +'<div class="fact-title">'+(f.titulo||'Fato')+'</div>'
+    +'<div class="fact-detail">'+(f.detalhe||'')+'</div>'
+    +(f.relevancia?'<div class="fact-relevancia"><div class="fact-relevancia-icon">\ud83d\udca1</div><div class="fact-relevancia-text"><strong>Por que importa:</strong> '+f.relevancia+'</div></div>':'')
+    +juriBadge+(citacoesHtml?'<div class="citacoes-list">'+citacoesHtml+'</div>':'')
+    +(tags?'<div class="fact-tags" style="margin-top:8px">'+tags+'</div>':'')
+    +'</div>'
+    +'<div class="page-bubble" style="flex-shrink:0"><div class="page-num">'+(f.pagina||'\u2014')+'</div><div class="page-lbl">p\u00e1g.</div></div></div>';
+}
+
+function tSec(el){el.classList.toggle('open');}
+
+function salvarHistorico(data){
+  var hist=loadHist();
+  hist.unshift({id:Date.now(),fileName:currentFileName,totalPages:totalPages,fileSize:currentFileSize,date:new Date().toLocaleDateString('pt-BR'),data:data});
+  if(hist.length>30) hist=hist.slice(0,30);
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(hist));}catch(e){console.warn('storage cheio');}
+  var apiKey=document.getElementById('apiKey').value.trim();
+  if(apiKey.startsWith('sk-ant-')) setTimeout(function(){extrairAprendizado(apiKey,data,currentFileName);},2000);
+}
+function loadHist(){try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]');}catch(e){return[];}}
+
+function renderHistorico(){
+  var hist=loadHist();
+  var el=document.getElementById('histContent');
+  if(!hist.length){el.innerHTML='<div class="hist-empty"><div class="hist-empty-icon">\ud83d\udcc2</div><div>Nenhuma an\u00e1lise salva ainda.</div></div>';return;}
+  el.innerHTML='<div class="hist-grid">'+hist.map(function(h){
+    var s=(h.data?h.data.secoes:[])||[];var tf=0;s.forEach(function(x){tf+=(x.fatos||[]).length;});
+    var riscos=cTag(s,'atencao'),favs=cTag(s,'favoravel');
+    return '<div class="hist-card"><div class="hist-card-top"><div><div class="hist-card-name">\ud83d\udcc4 '+h.fileName+'</div><div class="hist-card-meta"><span>\ud83d\udcc5 '+h.date+'</span><span>\ud83d\udcd6 '+h.totalPages+' p\u00e1gs.</span><span>\ud83d\udcbe '+(h.fileSize||'\u2014')+'</span></div></div>'
+      +'<div class="hist-scores"><span class="pill pill-gold">'+tf+' fatos</span><span class="pill pill-red">'+riscos+' riscos</span><span class="pill pill-green">'+favs+' favor.</span></div></div>'
+      +'<div class="hist-actions"><button class="btn-sm" onclick="reabrirAnalise('+h.id+')">\ud83d\udccb Reabrir relat\u00f3rio</button><button class="btn-del" onclick="delHist('+h.id+')">\ud83d\uddd1 Excluir</button></div></div>';
+  }).join('')+'</div>';
+}
+
+function reabrirAnalise(id){
+  var h=loadHist().filter(function(x){return x.id===id;})[0];if(!h) return;
+  currentFileName=h.fileName;totalPages=h.totalPages;currentFileSize=h.fileSize||'';
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t,i){t.classList.toggle('active',i===0);});
+  document.getElementById('page-analise').classList.add('active');
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('loadingOverlay').classList.remove('show');
+  renderResultado(h.data);
+  showToast('\ud83d\udcc2 Relat\u00f3rio reaberto');
+}
+function delHist(id){
+  var hist=loadHist().filter(function(h){return h.id!==id;});
+  localStorage.setItem(HIST_KEY,JSON.stringify(hist));
+  renderHistorico();showToast('\ud83d\uddd1 Exclu\u00eddo');
+}
+
+function gerarTxt(data){
+  var t='RELAT\u00d3RIO JURIAI\n'+currentFileName+' \u00b7 '+totalPages+' p\u00e1ginas\n\nRESUMO EXECUTIVO\n'+(data.resumo_executivo||'')+'\n';
+  (data.secoes||[]).forEach(function(s){
+    if(!(s.fatos||[]).length) return;
+    t+='\n'+s.emoji+' '+s.nome.toUpperCase()+'\n';
+    s.fatos.forEach(function(f){
+      t+='\n\u25b8 '+f.titulo+' [P\u00e1g. '+f.pagina+']\n  '+f.detalhe+'\n';
+      if(f.relevancia) t+='  \ud83d\udca1 Por que importa: '+f.relevancia+'\n';
+    });
+  });
+  return t;
+}
+function copiarRel(){var d=JSON.parse(document.getElementById('resultado').dataset.rawData||'{}');navigator.clipboard.writeText(gerarTxt(d)).then(function(){showToast('\u2705 Relat\u00f3rio copiado!');});}
+function baixarRel(){
+  var d=JSON.parse(document.getElementById('resultado').dataset.rawData||'{}');
+  var b=new Blob([gerarTxt(d)],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='juriai_'+Date.now()+'.txt';a.click();
+  showToast('\u2b07\ufe0f Download iniciado');
+}
+
+async function extrairCitacoes(apiKey,data){
+  var fatos=[];(data.secoes||[]).forEach(function(s){(s.fatos||[]).forEach(function(f){fatos.push(f.titulo+': '+f.detalhe);});});
+  if(!fatos.length) return [];
+  var prompt='Analise os fatos jur\u00eddicos abaixo e extraia TODAS as refer\u00eancias legais e jurisprudenciais.\n\nFATOS:\n'+fatos.slice(0,50).join('\n')+'\n\nExtraia: artigos de lei, s\u00famulas (TST, STJ, STF, TRT), ac\u00f3rd\u00e3os, OJs e precedentes vinculantes.\n\nResponda SOMENTE em JSON sem markdown:\n{"citacoes":[{"referencia":"texto exato","tipo":"sumula_tst|sumula_stj|sumula_stf|artigo_clt|artigo_cc|acordao_stj|acordao_stf|acordao_tst|outro","tribunal":"TST|STJ|STF|TRT|OUTRO","numero":"n\u00famero ou id"}]}\n\nM\u00e1ximo 20 cita\u00e7\u00f5es. Se n\u00e3o houver, retorne {"citacoes":[]}.';
+  var r=await callClaude(apiKey,prompt,1500);
+  if(r.error||!(r.data?r.data.citacoes:null)) return [];
+  return r.data.citacoes;
+}
+
+async function verificarCitacao(apiKey,citacao){
+  var prompt='Verifique se esta refer\u00eancia jur\u00eddica existe no direito brasileiro.\n\nREFER\u00caNIA: "'+citacao.referencia+'"\nTipo: '+citacao.tipo+' | Tribunal: '+citacao.tribunal+'\n\nResponda SOMENTE em JSON sem markdown:\n{"existe":true,"descricao":"descri\u00e7\u00e3o (1-2 frases)","status_atual":"em vigor|cancelada|superada|n\u00e3o encontrada","url_oficial":"URL oficial ou null","confianca":"alta|media|baixa","observacao":"nota importante ou null"}\n\nNUNCA invente URLs. Se n\u00e3o tiver certeza, marque existe:false e confianca:baixa.';
+  var r=await callClaude(apiKey,prompt,600);
+  if(r.error||!r.data) return {existe:false,descricao:'Erro na verifica\u00e7\u00e3o',status_atual:'n\u00e3o verificada',url_oficial:null,confianca:'baixa',observacao:null};
+  return r.data;
+}
+
+async function verificarJurisprudencias(data){
+  var apiKey=document.getElementById('apiKey').value.trim();
+  if(!apiKey.startsWith('sk-ant-')) return;
+  var resultadoEl=document.getElementById('resultado');
+  var old=document.getElementById('verifPanel');if(old) old.remove();
+  var painel=document.createElement('div');
+  painel.id='verifPanel';painel.className='verif-panel';
+  painel.innerHTML='<div class="verif-header"><div class="verif-header-left"><div class="verif-icon">\ud83d\udd0d</div><div><div class="verif-title">Verifica\u00e7\u00e3o de Jurisprud\u00eancia</div><div class="verif-subtitle" id="verifSub">Conferindo cita\u00e7\u00f5es legais\u2026</div></div></div><div class="verif-status-row" id="verifPills"><span class="verif-pill vpill-loading">\ud83d\udd0d Extraindo cita\u00e7\u00f5es\u2026</span></div></div><div class="verif-body" id="verifBody"><div style="font-size:.8rem;color:var(--text3)">Aguarde\u2026</div></div><div class="verif-warn" id="verifWarn"></div>';
+  var firstSec=resultadoEl.querySelector('.section');
+  if(firstSec) resultadoEl.insertBefore(painel,firstSec);
+  else resultadoEl.appendChild(painel);
+  try{
+    var citacoes=await extrairCitacoes(apiKey,data);
+    if(!citacoes.length){
+      document.getElementById('verifBody').innerHTML='<div style="font-size:.82rem;color:var(--text3)">Nenhuma refer\u00eancia jurisprudencial identificada.</div>';
+      document.getElementById('verifPills').innerHTML='<span class="verif-pill vpill-pending">Sem cita\u00e7\u00f5es</span>';
+      return;
+    }
+    document.getElementById('verifPills').innerHTML='<span class="verif-pill vpill-loading">\ud83d\udd0d Verificando '+citacoes.length+' cita\u00e7\u00f5es\u2026</span>';
+    var bodyEl=document.getElementById('verifBody');
+    bodyEl.innerHTML=citacoes.map(function(c,i){
+      return '<div class="verif-item vi-loading" id="vi'+i+'"><div><div class="vi-ref">'+c.referencia+'</div><div class="vi-desc" id="vid'+i+'">Verificando\u2026</div><div class="vi-source" id="vis'+i+'"></div></div><span class="vi-badge badge-loading" id="vib'+i+'">\ud83d\udd0d Verificando</span></div>';
+    }).join('');
+    var ok=0,fail=0,resultados=[];
+    for(var i=0;i<citacoes.length;i++){
+      var res=await verificarCitacao(apiKey,citacoes[i]);
+      resultados.push(Object.assign({},citacoes[i],res));
+      var itemEl=document.getElementById('vi'+i);
+      var descEl=document.getElementById('vid'+i);
+      var srcEl=document.getElementById('vis'+i);
+      var badgeEl=document.getElementById('vib'+i);
+      if(res.existe&&res.confianca!=='baixa'){
+        ok++;itemEl.className='verif-item vi-ok';
+        descEl.textContent=res.descricao||'';
+        badgeEl.className='vi-badge badge-ok';badgeEl.textContent='\u2705 Verificada';
+        var srcHtml='<span>'+res.status_atual+'</span>';
+        if(res.url_oficial) srcHtml+='<a href="'+res.url_oficial+'" target="_blank" class="vi-link">Ver fonte oficial \u2197</a>';
+        if(res.observacao) srcHtml+='<span style="color:var(--orange)">\u26a0\ufe0f '+res.observacao+'</span>';
+        srcEl.innerHTML=srcHtml;
+      } else {
+        fail++;itemEl.className='verif-item vi-fail';
+        descEl.textContent=res.descricao||'N\u00e3o foi poss\u00edvel confirmar esta refer\u00eancia.';
+        badgeEl.className='vi-badge badge-fail';badgeEl.textContent='\u26a0\ufe0f N\u00e3o verificada';
+        srcEl.innerHTML='<span style="color:var(--red)">Revise manualmente antes de usar</span>';
+      }
+      var total=citacoes.length,pending=total-ok-fail;
+      document.getElementById('verifPills').innerHTML=
+        (ok>0?'<span class="verif-pill vpill-ok">\u2705 '+ok+' verificada'+(ok>1?'s':'')+'</span>':'')
+        +(fail>0?'<span class="verif-pill vpill-fail">\u26a0\ufe0f '+fail+' n\u00e3o verificada'+(fail>1?'s':'')+'</span>':'')
+        +(pending>0?'<span class="verif-pill vpill-loading">\ud83d\udd0d '+pending+' restante'+(pending>1?'s':'')+'</span>':'');
+    }
+    var warnEl=document.getElementById('verifWarn');
+    if(fail>0){warnEl.classList.add('show');warnEl.innerHTML='\u26a0\ufe0f <strong>'+fail+' refer\u00eancia'+(fail>1?'s':'')+' n\u00e3o '+(fail>1?'foram verificadas':'foi verificada')+'.</strong> Consulte fontes oficiais antes de protocolar pe\u00e7as.';}
+    var subEl=document.getElementById('verifSub');
+    if(subEl) subEl.textContent=citacoes.length+' refer\u00eancia'+(citacoes.length>1?'s':'')+' analisada'+(citacoes.length>1?'s':'')+' \u00b7 '+ok+' confirmada'+(ok>1?'s':'')+' \u00b7 '+fail+' pendente'+(fail>1?'s':'');
+    atualizarFatosComVerificacao(data,resultados);
+  }catch(err){
+    var b=document.getElementById('verifBody');
+    if(b) b.innerHTML='<div style="font-size:.8rem;color:var(--text3)">Erro na verifica\u00e7\u00e3o: '+err.message+'</div>';
+  }
+}
+
+function atualizarFatosComVerificacao(data,resultados){
+  (data.secoes||[]).forEach(function(s){
+    (s.fatos||[]).forEach(function(f){
+      var texto=(f.titulo+' '+f.detalhe+' '+(f.relevancia||'')).toLowerCase();
+      var matches=resultados.filter(function(r){return texto.indexOf(r.referencia.toLowerCase().substring(0,15))>-1;});
+      if(matches.length>0){
+        f.citacoes_juridicas=matches.map(function(m){return{referencia:m.referencia,status:(m.existe&&m.confianca!=='baixa')?'verificada':'nao_verificada',url:m.url_oficial,descricao:m.descricao};});
+      }
+    });
+  });
+  document.querySelectorAll('.section').forEach(function(el){el.remove();});
+  var resultadoEl=document.getElementById('resultado');
+  (data.secoes||[]).forEach(function(s,i){
+    var html=renderSecao(s,i===0);
+    if(html) resultadoEl.insertAdjacentHTML('beforeend',html);
+  });
+}
+
+var MEM_KEY='juriai_memoria_v1';
+var APREND_KEY='juriai_aprendizado_v1';
+var tagState={areas:[],tribunais:[],teses:[],evitar:[]};
+
+function loadMemoria(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'{}');}catch(e){return {};}}
+
+function salvarMemoria(){
+  var mem={
+    nome:document.getElementById('mem_nome').value.trim(),
+    advogado:document.getElementById('mem_advogado').value.trim(),
+    cidade:document.getElementById('mem_cidade').value.trim(),
+    tom:document.getElementById('mem_tom').value,
+    estilo:document.getElementById('mem_estilo').value.trim(),
+    clientes:document.getElementById('mem_clientes').value.trim(),
+    outros:document.getElementById('mem_outros').value.trim(),
+    areas:tagState.areas.slice(),tribunais:tagState.tribunais.slice(),
+    teses:tagState.teses.slice(),evitar:tagState.evitar.slice(),
+    updatedAt:new Date().toLocaleDateString('pt-BR')
+  };
+  localStorage.setItem(MEM_KEY,JSON.stringify(mem));
+  updateMemStatus();updateMemBanner();
+  showToast('\ud83d\udcbe Mem\u00f3ria do escrit\u00f3rio salva!');
+}
+
+function limparMemoria(){
+  if(!confirm('Apagar toda a mem\u00f3ria do escrit\u00f3rio?')) return;
+  localStorage.removeItem(MEM_KEY);localStorage.removeItem(APREND_KEY);
+  ['areas','tribunais','teses','evitar'].forEach(function(k){tagState[k]=[];renderTags(k);});
+  ['mem_nome','mem_advogado','mem_cidade','mem_estilo','mem_clientes','mem_outros'].forEach(function(id){document.getElementById(id).value='';});
+  updateMemStatus();updateMemBanner();showToast('\ud83d\uddd1 Mem\u00f3ria limpa');
+}
+
+function buildMemoriaContext(mem){
+  if(!mem||!Object.keys(mem).length) return '';
+  var ctx='';
+  if(mem.nome) ctx+='Escritorio: '+mem.nome;
+  if(mem.advogado) ctx+=' \u2014 '+mem.advogado;
+  if(mem.cidade) ctx+=' \u2014 '+mem.cidade;
+  if(ctx) ctx+='\n';
+  if(mem.areas&&mem.areas.length) ctx+='Especialidades: '+mem.areas.join(', ')+'\n';
+  if(mem.tribunais&&mem.tribunais.length) ctx+='Tribunais de atua\u00e7\u00e3o: '+mem.tribunais.join(', ')+'\n';
+  var tomMap={tecnico_formal:'t\u00e9cnico e formal',direto_objetivo:'direto e objetivo',detalhado_robusto:'detalhado com jurisprud\u00eancia extensa',didatico:'did\u00e1tico e acess\u00edvel'};
+  if(mem.tom) ctx+='Tom de escrita: '+(tomMap[mem.tom]||mem.tom)+'\n';
+  if(mem.estilo) ctx+='Instru\u00e7\u00f5es de estilo: '+mem.estilo+'\n';
+  if(mem.teses&&mem.teses.length) ctx+='Teses do escrit\u00f3rio: '+mem.teses.join('; ')+'\n';
+  if(mem.evitar&&mem.evitar.length) ctx+='Argumentos a evitar: '+mem.evitar.join('; ')+'\n';
+  if(mem.clientes) ctx+='Perfil dos clientes: '+mem.clientes+'\n';
+  if(mem.outros) ctx+='Contexto adicional: '+mem.outros+'\n';
+  return ctx.trim();
+}
+
+function updateMemStatus(){
+  var mem=loadMemoria();
+  var dot=document.getElementById('memDot'),txt=document.getElementById('memStatusText');
+  if(!dot||!txt) return;
+  var hasData=mem.nome||(mem.areas&&mem.areas.length)||(mem.teses&&mem.teses.length);
+  dot.classList.toggle('active',!!hasData);
+  txt.textContent=hasData?'Mem\u00f3ria ativa \u2014 '+(mem.nome||'Escrit\u00f3rio')+' \u00b7 Atualizada em '+(mem.updatedAt||'\u2014'):'Nenhuma mem\u00f3ria configurada ainda.';
+}
+
+function updateMemBanner(){
+  var mem=loadMemoria(),banner=document.getElementById('memBanner'),txt=document.getElementById('memBannerText');
+  if(!banner) return;
+  var hasData=mem.nome||(mem.areas&&mem.areas.length)||(mem.teses&&mem.teses.length);
+  banner.classList.toggle('show',!!hasData);
+  if(hasData&&txt){
+    var parts=[];
+    if(mem.nome) parts.push(mem.nome);
+    if(mem.areas&&mem.areas.length) parts.push(mem.areas.slice(0,2).join(', '));
+    if(mem.cidade) parts.push(mem.cidade);
+    txt.textContent='Mem\u00f3ria do escrit\u00f3rio ativa \u2014 '+parts.join(' \u00b7 ')+'.';
+  }
+}
+
+function initMemoriaPage(){
+  var mem=loadMemoria();
+  if(!mem||!Object.keys(mem).length) return;
+  if(mem.nome) document.getElementById('mem_nome').value=mem.nome;
+  if(mem.advogado) document.getElementById('mem_advogado').value=mem.advogado;
+  if(mem.cidade) document.getElementById('mem_cidade').value=mem.cidade;
+  if(mem.tom) document.getElementById('mem_tom').value=mem.tom;
+  if(mem.estilo) document.getElementById('mem_estilo').value=mem.estilo;
+  if(mem.clientes) document.getElementById('mem_clientes').value=mem.clientes;
+  if(mem.outros) document.getElementById('mem_outros').value=mem.outros;
+  ['areas','tribunais','teses','evitar'].forEach(function(k){tagState[k]=mem[k]||[];renderTags(k);});
+}
+
+function tagKeydown(e,field){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    var val=e.target.value.trim().replace(/,$/,'').trim();
+    if(val&&tagState[field].indexOf(val)===-1){tagState[field].push(val);renderTags(field);}
+    e.target.value='';
+  } else if(e.key==='Backspace'&&!e.target.value&&tagState[field].length){
+    tagState[field].pop();renderTags(field);
+  }
+}
+function focusTagInput(id){var el=document.getElementById(id);if(el) el.focus();}
+
+function renderTags(field){
+  var wrap=document.getElementById('wrap_'+field),input=document.getElementById('inp_'+field);
+  if(!wrap||!input) return;
+  wrap.querySelectorAll('.tag-chip').forEach(function(el){el.remove();});
+  tagState[field].forEach(function(val,i){
+    var chip=document.createElement('div');chip.className='tag-chip';
+    chip.innerHTML='<span>'+val+'</span><button class="tag-chip-x" onclick="removeTag(\''+field+'\','+i+')">&#215;</button>';
+    wrap.insertBefore(chip,input);
+  });
+}
+function removeTag(field,idx){tagState[field].splice(idx,1);renderTags(field);}
+function addTagProgrammatic(field,val){if(!tagState[field]) tagState[field]=[];if(tagState[field].indexOf(val)===-1){tagState[field].push(val);renderTags(field);}}
+
+async function extrairAprendizado(apiKey,data,fileName){
+  var mem=loadMemoria(),memCtx=buildMemoriaContext(mem);
+  var fatos=[];(data.secoes||[]).forEach(function(s){(s.fatos||[]).forEach(function(f){fatos.push(f.titulo+': '+f.detalhe);});});
+  if(!fatos.length) return;
+  var prompt='Identifique padr\u00f5es para adicionar \u00e0 mem\u00f3ria de um escrit\u00f3rio de advocacia.\n\nCONTEXTO ATUAL:\n'+(memCtx||'Nenhum contexto configurado.')+'\n\nFATOS ('+fileName+'):\n'+fatos.slice(0,30).join('\n')+'\n\nM\u00e1ximo 4 aprendizados novos.\n\nResponda SOMENTE em JSON sem markdown:\n{"aprendizados":[{"texto":"texto curto (max 120 chars)","categoria":"tese|tribunal|cliente|estilo|estrategia","campo_sugerido":"teses|evitar|outros|clientes"}]}\n\nSe nada relevante, retorne {"aprendizados":[]}.';
+  var r=await callClaude(apiKey,prompt,800);
+  if(r.error||!(r.data&&r.data.aprendizados&&r.data.aprendizados.length)) return;
+  var pendentes=[];try{pendentes=JSON.parse(localStorage.getItem(APREND_KEY)||'[]');}catch(e){}
+  r.data.aprendizados.forEach(function(a){
+    if(!pendentes.filter(function(p){return p.texto===a.texto;}).length) pendentes.push(Object.assign({},a,{arquivo:fileName,data:new Date().toLocaleDateString('pt-BR')}));
+  });
+  localStorage.setItem(APREND_KEY,JSON.stringify(pendentes));
+}
+
+function renderAprendizados(){
+  var pendentes=[];try{pendentes=JSON.parse(localStorage.getItem(APREND_KEY)||'[]');}catch(e){}
+  var card=document.getElementById('aprendizadoCard'),list=document.getElementById('aprendizadoList');
+  if(!card||!list) return;
+  if(!pendentes.length){card.style.display='none';return;}
+  card.style.display='block';
+  list.innerHTML=pendentes.map(function(a,i){
+    return '<div class="aprend-item" id="aprend'+i+'"><div><div class="aprend-item-text">'+a.texto+'</div><div class="aprend-item-cat">\ud83d\udcc1 '+(a.arquivo||'')+' \u00b7 '+(a.data||'')+' \u00b7 '+(a.categoria||'')+'</div></div>'
+      +'<div class="aprend-btns"><button class="btn-aprend-add" onclick="adicionarAprendizado('+i+')">+ Adicionar</button><button class="btn-aprend-skip" onclick="ignorarAprendizado('+i+')">Ignorar</button></div></div>';
+  }).join('');
+}
+
+function adicionarAprendizado(idx){
+  var pendentes=[];try{pendentes=JSON.parse(localStorage.getItem(APREND_KEY)||'[]');}catch(e){}
+  var a=pendentes[idx];if(!a) return;
+  var campo=a.campo_sugerido||'outros';
+  if(['teses','evitar','areas','tribunais'].indexOf(campo)>-1){addTagProgrammatic(campo,a.texto);showToast('\u2705 Adicionado \u00e0s '+campo);}
+  else{var el=document.getElementById('mem_outros');if(el) el.value=(el.value?el.value+'\n':'')+a.texto;showToast('\u2705 Adicionado ao contexto');}
+  pendentes.splice(idx,1);localStorage.setItem(APREND_KEY,JSON.stringify(pendentes));renderAprendizados();
+}
+function ignorarAprendizado(idx){
+  var pendentes=[];try{pendentes=JSON.parse(localStorage.getItem(APREND_KEY)||'[]');}catch(e){}
+  pendentes.splice(idx,1);localStorage.setItem(APREND_KEY,JSON.stringify(pendentes));renderAprendizados();showToast('Ignorado');
+}
+
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2400);}
+
+try{updateMemBanner();}catch(e){console.warn('init error',e);}
+
+// ══════════════════════════════════════════════
+// AGENTE WHATSAPP
+// ══════════════════════════════════════════════
+var WA_KEY = 'juriai_wa_config_v1';
+var waSimHistory = []; // histórico de msgs para contexto Claude
+var waSimTyping = false;
+
+function loadWaConfig(){
+  try{ return JSON.parse(localStorage.getItem(WA_KEY)||'{}'); }catch(e){ return {}; }
+}
+
+function salvarWaConfig(){
+  var cfg = {
+    phone_id: document.getElementById('wa_phone_id').value.trim(),
+    token:    document.getElementById('wa_token').value.trim(),
+    verify:   document.getElementById('wa_verify').value.trim(),
+    persona:  document.getElementById('wa_persona').value.trim(),
+    auto:     document.getElementById('wa_auto').checked,
+    notify:   document.getElementById('wa_notify').checked
+  };
+  localStorage.setItem(WA_KEY, JSON.stringify(cfg));
+  updateWaStatus(cfg);
+  showToast('\u2705 Configura\u00e7\u00e3o do agente salva!');
+}
+
+function waConfigChange(){
+  // feedback visual imediato sem salvar
+  var pid = document.getElementById('wa_phone_id').value.trim();
+  var tok = document.getElementById('wa_token').value.trim();
+  var dot = document.getElementById('waDot');
+  var badge = document.getElementById('waStatusBadge');
+  if(pid && tok){
+    dot.className = 'wa-status-dot pending';
+    badge.className = 'wa-status-badge wsb-pend';
+    badge.textContent = 'Pendente';
+    document.getElementById('waStatusText').textContent = 'Credenciais preenchidas \u2014 salve para ativar';
+    document.getElementById('waStatusSub').textContent = 'Clique em "Salvar Configura\u00e7\u00e3o" para confirmar';
+  } else {
+    dot.className = 'wa-status-dot';
+    badge.className = 'wa-status-badge wsb-off';
+    badge.textContent = 'Offline';
+    document.getElementById('waStatusText').textContent = 'N\u00e3o conectado';
+    document.getElementById('waStatusSub').textContent = 'Configure as credenciais abaixo para ativar';
+  }
+}
+
+function updateWaStatus(cfg){
+  var dot = document.getElementById('waDot');
+  var badge = document.getElementById('waStatusBadge');
+  var txt = document.getElementById('waStatusText');
+  var sub = document.getElementById('waStatusSub');
+  if(!dot) return;
+  if(cfg && cfg.phone_id && cfg.token){
+    dot.className = 'wa-status-dot connected';
+    badge.className = 'wa-status-badge wsb-on';
+    badge.textContent = 'Configurado';
+    txt.textContent = 'Credenciais salvas \u2014 aguardando webhook ativo';
+    sub.textContent = 'Siga o passo a passo abaixo para conectar o servidor';
+  } else {
+    dot.className = 'wa-status-dot';
+    badge.className = 'wa-status-badge wsb-off';
+    badge.textContent = 'Offline';
+    txt.textContent = 'N\u00e3o conectado';
+    sub.textContent = 'Configure as credenciais abaixo para ativar';
+  }
+}
+
+function initWaPage(){
+  var cfg = loadWaConfig();
+  if(!cfg || !Object.keys(cfg).length) return;
+  if(cfg.phone_id) document.getElementById('wa_phone_id').value = cfg.phone_id;
+  if(cfg.token)    document.getElementById('wa_token').value    = cfg.token;
+  if(cfg.verify)   document.getElementById('wa_verify').value   = cfg.verify;
+  if(cfg.persona)  document.getElementById('wa_persona').value  = cfg.persona;
+  if(typeof cfg.auto !== 'undefined')   document.getElementById('wa_auto').checked   = cfg.auto;
+  if(typeof cfg.notify !== 'undefined') document.getElementById('wa_notify').checked = cfg.notify;
+  updateWaStatus(cfg);
+}
+
+// ── SIMULADOR ──
+function abrirSimulador(){
+  document.getElementById('waSimPlaceholder').style.display = 'none';
+  document.getElementById('waSimBox').style.display = 'flex';
+  if(waSimHistory.length === 0) addBotMsg('Ol\u00e1! \ud83d\udc4b Sou a assistente virtual do escrit\u00f3rio. Como posso ajud\u00e1-lo hoje?');
+  document.getElementById('waSimInput').focus();
+}
+
+function resetarSim(){
+  waSimHistory = [];
+  document.getElementById('waSimMsgs').innerHTML = '';
+  document.getElementById('waEscalateBanner').classList.remove('show');
+  document.getElementById('waSimSendBtn').disabled = false;
+  document.getElementById('waSimInput').disabled = false;
+  document.getElementById('waSimStatus').innerHTML = '\u25cf online';
+  document.getElementById('waSimStatus').style.color = 'var(--green)';
+  addBotMsg('Ol\u00e1! \ud83d\udc4b Sou a assistente virtual do escrit\u00f3rio. Como posso ajud\u00e1-lo hoje?');
+}
+
+function addClientMsg(text){
+  var msgs = document.getElementById('waSimMsgs');
+  var now = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  var div = document.createElement('div');
+  div.className = 'wa-msg client';
+  div.innerHTML = '<div class="wa-msg-bubble">' + escHtml(text) + '</div><div class="wa-msg-time">' + now + ' \u2713\u2713</div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addBotMsg(text){
+  var msgs = document.getElementById('waSimMsgs');
+  var now = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  var div = document.createElement('div');
+  div.className = 'wa-msg agent';
+  div.innerHTML = '<div class="wa-msg-bubble">' + escHtml(text) + '</div><div class="wa-msg-time">' + now + '</div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(){
+  var msgs = document.getElementById('waSimMsgs');
+  var div = document.createElement('div');
+  div.id = 'waTyping';
+  div.className = 'wa-msg-typing';
+  div.innerHTML = '<div class="wa-typing-dot"></div><div class="wa-typing-dot"></div><div class="wa-typing-dot"></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping(){
+  var t = document.getElementById('waTyping');
+  if(t) t.remove();
+}
+
+function escHtml(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+async function enviarMsgSim(){
+  if(waSimTyping) return;
+  var input = document.getElementById('waSimInput');
+  var msg = input.value.trim();
+  if(!msg) return;
+  var apiKey = document.getElementById('apiKey').value.trim();
+  if(!apiKey.startsWith('sk-ant-')){
+    showToast('\u26a0\ufe0f Cole sua chave Anthropic no campo do header');
+    return;
+  }
+  input.value = '';
+  addClientMsg(msg);
+  waSimHistory.push({role:'user', content: msg});
+
+  waSimTyping = true;
+  document.getElementById('waSimSendBtn').disabled = true;
+  showTyping();
+
+  var cfg = loadWaConfig();
+  var persona = (cfg.persona && cfg.persona.trim())
+    ? cfg.persona
+    : 'Voc\u00ea \u00e9 a assistente virtual de um escrit\u00f3rio de advocacia. Seja cordial, use linguagem simples e nunca d\u00ea pareceres jur\u00eddicos definitivos. Diga sempre que o advogado confirmar\u00e1 qualquer decis\u00e3o importante.';
+
+  var mem = loadMemoria();
+  var memCtx = buildMemoriaContext(mem);
+
+  var systemPrompt = persona
+    + '\n\nVoc\u00ea responde via WhatsApp. Mensagens curtas, m\u00e1ximo 3 par\u00e1grafos. Use emojis com moderac\u00e3o.'
+    + '\n\nRegras de escala\u00e7\u00e3o: se o cliente pedir parecer jur\u00eddico definitivo, pedir para assinar documentos, mencionar emerg\u00eancia, ou demonstrar raiva extrema, responda normalmente MAS inclua exatamente este marcador no final da sua resposta (oculto para o cliente): [ESCALAR_ADVOGADO]'
+    + (memCtx ? '\n\nCONTEXTO DO ESCRIT\u00d3RIO:\n' + memCtx : '');
+
+  var messages = waSimHistory.slice(-10); // janela de contexto
+
+  try{
+    var resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+    var d = await resp.json();
+    var reply = (d.content||[]).map(function(b){return b.text||'';}).join('') || 'Desculpe, ocorreu um erro. Tente novamente.';
+
+    // verifica se deve escalar
+    var escalar = reply.indexOf('[ESCALAR_ADVOGADO]') > -1;
+    reply = reply.replace('[ESCALAR_ADVOGADO]','').trim();
+
+    hideTyping();
+    addBotMsg(reply);
+    waSimHistory.push({role:'assistant', content: reply});
+
+    if(escalar){
+      document.getElementById('waEscalateBanner').classList.add('show');
+      document.getElementById('waSimStatus').innerHTML = '\u26a0\ufe0f aguardando advogado';
+      document.getElementById('waSimStatus').style.color = 'var(--orange)';
+    }
+  } catch(err){
+    hideTyping();
+    addBotMsg('Erro de conex\u00e3o: ' + err.message);
+  }
+
+  waSimTyping = false;
+  document.getElementById('waSimSendBtn').disabled = false;
+}
+
+// patch goPage para inicializar aba whatsapp
+var _origGoPage = goPage;
+goPage = function(name, btn){
+  _origGoPage(name, btn);
+  if(name === 'whatsapp') initWaPage();
+};
+
+</script>
+</body>
+</html>
